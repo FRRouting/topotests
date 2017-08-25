@@ -100,6 +100,7 @@ class NetworkTopo(Topo):
 #####################################################
 
 def setup_module(module):
+    global fatal_error
     global topo, net
 
     print("\n\n** %s: Setup Topology" % module.__name__)
@@ -119,7 +120,10 @@ def setup_module(module):
     for i in range(1, 4):
         net['r%s' % i].loadConf('zebra', '%s/r%s/zebra.conf' % (thisDir, i))
         net['r%s' % i].loadConf('eigrpd', '%s/r%s/eigrpd.conf' % (thisDir, i))
-        net['r%s' % i].startRouter()
+        fatal_error = net['r%s' % i].startRouter()
+
+        if fatal_error != "":
+            break
 
     # For debugging after starting Quagga/FRR daemons, uncomment the next line
     # CLI(net)
