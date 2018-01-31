@@ -852,7 +852,7 @@ class TopoExaBGP(TopoHost):
         gear += ' TopoExaBGP<>'.format()
         return gear
 
-    def start(self, peer_dir, env_file=None):
+    def start(self, peer_dir, env_file=None, cmdbefore=None):
         """
         Start running ExaBGP daemon:
         * Copy all peer* folder contents into /etc/exabgp
@@ -860,6 +860,8 @@ class TopoExaBGP(TopoHost):
         * Make all python files runnable
         * Run ExaBGP with env file `env_file` and configuration peer*/exabgp.cfg
         """
+        if cmdbefore is not None:
+            self.run(cmdbefore)
         self.run('mkdir /etc/exabgp')
         self.run('chmod 755 /etc/exabgp')
         self.run('cp {}/* /etc/exabgp/'.format(peer_dir))
