@@ -602,7 +602,7 @@ class TopoRouter(TopoGear):
         # Remove old core files
         map(os.remove, glob.glob('{}/{}*.dmp'.format(self.logdir, self.name)))
 
-    def load_config(self, daemon, source=None):
+    def load_config(self, daemon, source=None, param=None):
         """
         Loads daemon configuration from the specified source
         Possible daemon values are: TopoRouter.RD_ZEBRA, TopoRouter.RD_RIP,
@@ -612,7 +612,7 @@ class TopoRouter(TopoGear):
         """
         daemonstr = self.RD.get(daemon)
         self.logger.info('loading "{}" configuration: {}'.format(daemonstr, source))
-        self.tgen.net[self.name].loadConf(daemonstr, source)
+        self.tgen.net[self.name].loadConf(daemonstr, param, source)
 
     def check_router_running(self):
         """
@@ -865,7 +865,7 @@ class TopoExaBGP(TopoHost):
         gear += ' TopoExaBGP<>'.format()
         return gear
 
-    def start(self, peer_dir, env_file=None):
+    def start(self, peer_dir, env_file=None, cmdbefore=None):
         """
         Start running ExaBGP daemon:
         * Copy all peer* folder contents into /etc/exabgp
@@ -873,6 +873,8 @@ class TopoExaBGP(TopoHost):
         * Make all python files runnable
         * Run ExaBGP with env file `env_file` and configuration peer*/exabgp.cfg
         """
+        if cmdbefore is not None:
+            self.run(cmdbefore)
         self.run('mkdir /etc/exabgp')
         self.run('chmod 755 /etc/exabgp')
         self.run('cp {}/* /etc/exabgp/'.format(peer_dir))
